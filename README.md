@@ -102,6 +102,14 @@ packs from the [Argos](https://github.com/argosopentech/argos-translate) collect
 not a dependency: it requires stanza, which requires torch, which is about 2.5 GB for the sake of
 deciding where sentences end. LingoGeek does that part itself.
 
+## Code signing policy
+
+LingoGeek has applied to the SignPath Foundation open source programme. Subject to acceptance, Windows releases will use free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers, reviewers and approvers: [@techygeekshome](https://github.com/techygeekshome)
+- Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The only download is a language pack, the first time you pick a language pair.
+- Full policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
+
 ## Support
 
 LingoGeek is free and always will be. If it saved you a subscription, you can
