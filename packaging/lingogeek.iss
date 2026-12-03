@@ -2,7 +2,7 @@
 ; Built by .github/workflows/build-windows.yml on a Windows runner.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.3"
+  #define MyAppVersion "1.0.4"
 #endif
 
 #define MyAppName      "LingoGeek"

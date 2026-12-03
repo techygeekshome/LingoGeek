@@ -132,7 +132,7 @@ function pathsFrom(fileList) {
 }
 
 function noPaths() {
-  $("note").textContent = "Could not read that file's location. Try dragging it onto the box instead.";
+  $("note").textContent = "Could not read that file's location. Click the box and choose the file instead.";
 }
 
 async function chooseFiles() {

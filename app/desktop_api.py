@@ -20,13 +20,19 @@ FILE_TYPES = (
 class DesktopApi:
     """Exposed to JavaScript as window.pywebview.api."""
 
+    # The window is held under a private name on purpose. pywebview walks every
+    # public attribute of this object to build the JavaScript API, and a public
+    # reference to the window sends it into the window's own DOM objects, where
+    # it fails. The whole API then goes missing without a word: the page finds
+    # no choose_files, falls back to a browser file input that cannot give a
+    # path, and choosing a file does nothing. That shipped in 1.0.2 and 1.0.3.
     def __init__(self) -> None:
-        self.window: webview.Window | None = None
+        self._window: webview.Window | None = None
 
     def choose_files(self) -> list[str]:
-        if self.window is None:
+        if self._window is None:
             return []
-        picked = self.window.create_file_dialog(
+        picked = self._window.create_file_dialog(
             webview.OPEN_DIALOG,
             allow_multiple=True,
             file_types=FILE_TYPES,
@@ -41,5 +47,5 @@ def create_window(url: str, *, title: str = "LingoGeek",
     """Make the window and wire the API to it."""
     api = DesktopApi()
     window = webview.create_window(title, url, width=width, height=height, js_api=api)
-    api.window = window
+    api._window = window
     return window
