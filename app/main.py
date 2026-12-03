@@ -113,7 +113,7 @@ def languages() -> dict:
     try:
         pairs = store.index()
     except Exception as exc:                              # noqa: BLE001
-        raise HTTPException(503, f"The language list could not be fetched: {exc}") from exc
+        raise HTTPException(503, f"The language list could not be loaded ({exc}).") from exc
     have = store.installed()
     return {
         "pairs": [

@@ -11,7 +11,14 @@ const bytes = (n) => {
 
 async function loadLanguages() {
   const r = await fetch("/api/languages");
-  if (!r.ok) { $("note").textContent = "The language list could not be loaded."; return; }
+  if (!r.ok) {
+    let why = "";
+    try { why = (await r.json()).detail || ""; } catch (e) { why = ""; }
+    $("note").textContent = why
+      ? `${why} Check your internet connection, then close LingoGeek and open it again.`
+      : "The language list could not be loaded. Check your internet connection, then close LingoGeek and open it again.";
+    return;
+  }
   const data = await r.json();
   PAIRS = data.pairs;
 

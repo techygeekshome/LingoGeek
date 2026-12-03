@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import ssl
 import threading
 import urllib.request
 import zipfile
@@ -25,9 +26,36 @@ INDEX_URL = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/
 USER_AGENT = "LingoGeek/1.0 (+https://techygeekshome.info/lingogeek/)"
 
 
+_ssl_context: ssl.SSLContext | None = None
+
+
+def _context() -> ssl.SSLContext:
+    """Windows' own certificate store, plus the certifi bundle.
+
+    Python only reads the roots Windows has already installed. Windows installs
+    most roots on demand, the first time one of its own components needs them,
+    so on a new PC the root for a host can simply not be there yet and every
+    request fails verification. Adding certifi's bundle means the app does not
+    depend on what the machine happens to have fetched before.
+    """
+    global _ssl_context
+    if _ssl_context is None:
+        context = ssl.create_default_context()
+        try:
+            import certifi
+            context.load_verify_locations(cafile=certifi.where())
+        except Exception:
+            pass
+        _ssl_context = context
+    return _ssl_context
+
+
 def _open(url: str, timeout: int):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    return urllib.request.urlopen(request, timeout=timeout)
+    return urllib.request.urlopen(request, timeout=timeout, context=_context())
+
+
+FALLBACK_INDEX = Path(__file__).resolve().parent / "index-fallback.json"
 
 # One marker sentencepiece uses for a word boundary. Decoding by hand is
 # deliberate: SentencePieceProcessor.decode leaves these in when it is handed
@@ -78,10 +106,20 @@ class ModelStore:
                 raw = json.loads(cached.read_text(encoding="utf-8"))
             except Exception:
                 raw = None
+        fresh = True
         if raw is None:
-            with _open(INDEX_URL, timeout=30) as r:
-                raw = json.loads(r.read().decode("utf-8"))
-            cached.write_text(json.dumps(raw), encoding="utf-8")
+            try:
+                with _open(INDEX_URL, timeout=30) as r:
+                    raw = json.loads(r.read().decode("utf-8"))
+                cached.write_text(json.dumps(raw), encoding="utf-8")
+            except Exception:
+                # The list that shipped with this version. It is not written to
+                # the cache and not kept in memory, so the next call tries the
+                # network again and a newer list replaces it as soon as it can.
+                if not FALLBACK_INDEX.exists():
+                    raise
+                raw = json.loads(FALLBACK_INDEX.read_text(encoding="utf-8"))
+                fresh = False
         pairs = [
             LanguagePair(
                 p["from_code"], p["from_name"], p["to_code"], p["to_name"],
@@ -91,7 +129,8 @@ class ModelStore:
             if p.get("links")
         ]
         pairs.sort(key=lambda p: (p.from_name, p.to_name))
-        self._index = pairs
+        if fresh:
+            self._index = pairs
         return pairs
 
     def installed(self) -> set[str]:

@@ -22,6 +22,9 @@ datas = [
 datas += collect_data_files("ctranslate2")
 datas += collect_data_files("sentencepiece")
 datas += collect_data_files("docx")
+datas += collect_data_files("certifi")
+# The language list that ships with the app, used when the live one cannot be fetched.
+datas += [(str(ROOT / "lingogeek" / "index-fallback.json"), "lingogeek")]
 
 binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("sentencepiece")
 
@@ -33,6 +36,14 @@ hiddenimports = [
 hiddenimports += collect_submodules("app")
 hiddenimports += collect_submodules("lingogeek")
 hiddenimports += collect_submodules("pydantic")
+hiddenimports += ["certifi"]
+# CTranslate2 imports NumPy at run time. 1.0.2 shipped without
+# numpy._core._exceptions, so the app started and listed its languages but every
+# translation failed. Collect the whole package rather than trust the hook.
+hiddenimports += collect_submodules(
+    "numpy",
+    filter=lambda name: ".tests" not in name and not name.startswith(("numpy.testing", "numpy.f2py", "numpy.distutils")),
+)
 
 a = Analysis(
     [str(ROOT / "packaged.py")],

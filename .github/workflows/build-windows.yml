@@ -61,7 +61,7 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller==6.11.1
 
-      - name: Check the sentence splitter
+      - name: Run the unit tests
         run: python -m unittest discover -s tests -t . -v
 
       - name: Build
@@ -109,6 +109,49 @@ jobs:
 
           Invoke-Check 'with a console' $false
           Invoke-Check 'with no console, as a user gets it' $true
+
+      # 1.0.2 passed every check above and still could not translate anything,
+      # because NumPy was only half packaged. Starting is not the same as working,
+      # so the packaged app now has to translate a real file before it can ship.
+      - name: Translate a file with the packaged app
+        shell: pwsh
+        run: |
+          $env:LINGOGEEK_NO_WINDOW = "1"
+          Remove-Item Env:LINGOGEEK_NO_STREAMS -ErrorAction SilentlyContinue
+          $out = "$env:LOCALAPPDATA\TechyGeeksHome\LingoGeek\output.txt"
+          Remove-Item $out -ErrorAction SilentlyContinue
+          $work = Join-Path $env:RUNNER_TEMP 'lingogeek-check'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          $src = Join-Path $work 'note.txt'
+          Set-Content $src "Good morning. The meeting starts at ten o'clock.`r`n`r`nPlease bring the signed forms with you." -Encoding utf8
+          $p = Start-Process -FilePath "dist\LingoGeek\LingoGeek.exe" -WindowStyle Hidden -PassThru
+          try {
+            Start-Sleep -Seconds 20
+            $url = (Select-String -Path $out -Pattern 'http://127\.0\.0\.1:\d+/').Matches[0].Value
+            $langs = (Invoke-WebRequest -Uri "${url}api/languages" -UseBasicParsing -TimeoutSec 60).Content | ConvertFrom-Json
+            Write-Host "language pairs listed: $($langs.pairs.Count)"
+            if ($langs.pairs.Count -lt 50) { throw 'the language list is empty or short' }
+            $body = @{ paths = @($src); pair = 'en-es' } | ConvertTo-Json
+            Invoke-WebRequest -Uri "${url}api/queue" -Method Post -Body $body -ContentType 'application/json' -UseBasicParsing | Out-Null
+            $item = $null
+            for ($i = 0; $i -lt 90; $i++) {
+              Start-Sleep -Seconds 5
+              $item = ((Invoke-WebRequest -Uri "${url}api/queue" -UseBasicParsing).Content | ConvertFrom-Json).items[0]
+              if ($item.state -in 'done', 'failed') { break }
+            }
+            Write-Host "state: $($item.state)  message: $($item.message)"
+            if ($item.state -ne 'done') {
+              if (Test-Path $out) { Get-Content $out | Select-Object -Last 40 }
+              throw "the packaged app could not translate a file: $($item.state) $($item.message)"
+            }
+            $text = Get-Content $item.output -Raw -Encoding utf8
+            Write-Host "translated file: $($item.output)"
+            Write-Host $text
+            if ($text -notmatch '(?i)buenos|reuni|formularios|favor') { throw 'the output does not look like Spanish' }
+          } finally {
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+            Start-Sleep -Seconds 2
+          }
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
