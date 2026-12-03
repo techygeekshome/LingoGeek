@@ -30,13 +30,13 @@
   </Company_Info>
   <Program_Info>
     <Program_Name>LingoGeek</Program_Name>
-    <Program_Version>1.0.1</Program_Version>
-    <Program_Release_Month>09</Program_Release_Month>
-    <Program_Release_Day>02</Program_Release_Day>
+    <Program_Version>1.0.3</Program_Version>
+    <Program_Release_Month>12</Program_Release_Month>
+    <Program_Release_Day>03</Program_Release_Day>
     <Program_Release_Year>2026</Program_Release_Year>
     <Program_Cost_Dollars>0</Program_Cost_Dollars>
     <Program_Type>Freeware</Program_Type>
-    <Program_Release_Status>New Release</Program_Release_Status>
+    <Program_Release_Status>Minor Update</Program_Release_Status>
     <Program_Install_Support>Install and Uninstall</Program_Install_Support>
     <Program_OS_Support>Win10,Win11</Program_OS_Support>
     <Program_Language>English</Program_Language>
@@ -45,9 +45,9 @@
     <Program_Category_Class>Business</Program_Category_Class>
     <Program_System_Requirements>Windows 10 or 11, 64-bit. It installs for the current user, so no administrator password is needed. Everything it needs is in the installer.</Program_System_Requirements>
     <File_Info>
-      <File_Size_Bytes>38168576</File_Size_Bytes>
-      <File_Size_K>37274</File_Size_K>
-      <File_Size_MB>36</File_Size_MB>
+      <File_Size_Bytes>38780172</File_Size_Bytes>
+      <File_Size_K>37871</File_Size_K>
+      <File_Size_MB>37</File_Size_MB>
     </File_Info>
     <Expire_Info>
       <Has_Expire_Info>N</Has_Expire_Info>
