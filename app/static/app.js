@@ -168,3 +168,4 @@ $("to").addEventListener("change", showPack);
 
 loadLanguages();
 poll();
+fetch("/api/health").then((r) => r.json()).then((h) => showWhatsNew(h.updated)).catch(() => {});

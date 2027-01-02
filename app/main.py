@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from lingogeek.documents import SUPPORTED, translate_file
 from lingogeek.engine import LanguagePair, ModelStore, Translator
+from app.updated import just_updated
 from app.version import APP_VERSION
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,8 @@ app = FastAPI(title="LingoGeek")
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 
 store = ModelStore()
+# The language list is saved the first time the app is opened, so if it is here this is not a first run.
+UPDATED = just_updated(APP_VERSION, store.root, used_before=(store.root / "index.json").exists())
 
 
 # --------------------------------------------------------------- the queue
@@ -162,4 +165,4 @@ def remove_model(key: str) -> dict:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "version": APP_VERSION, "supported": sorted(SUPPORTED)}
+    return {"ok": True, "version": APP_VERSION, "updated": UPDATED, "supported": sorted(SUPPORTED)}
