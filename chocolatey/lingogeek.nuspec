@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
   <metadata>
     <id>lingogeek</id>
-    <version>1.0.4</version>
+    <version>1.1.0</version>
     <title>LingoGeek</title>
     <authors>TechyGeeksHome</authors>
     <owners>techygeekshome</owners>
@@ -23,7 +23,7 @@ and nothing is uploaded.
 
 Free at home and at work. Everything it needs is inside the installer.</description>
     <summary>Free offline document translator for Windows: Word, PDF, subtitles and text</summary>
-    <releaseNotes>https://github.com/techygeekshome/LingoGeek/releases/tag/1.0.4</releaseNotes>
+    <releaseNotes>https://github.com/techygeekshome/LingoGeek/releases/tag/v1.1.0</releaseNotes>
     <copyright>Copyright (c) 2026 TechyGeeksHome</copyright>
     <tags>lingogeek translation translator document docx pdf subtitles srt vtt offline windows</tags>
     <projectSourceUrl>https://github.com/techygeekshome/LingoGeek</projectSourceUrl>
